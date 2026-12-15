@@ -59,6 +59,7 @@ import com.instaclustr.icarus.operations.scrub.ScrubOperation;
 import com.instaclustr.icarus.operations.scrub.ScrubOperationRequest;
 import com.instaclustr.icarus.operations.upgradesstables.UpgradeSSTablesOperation;
 import com.instaclustr.icarus.operations.upgradesstables.UpgradeSSTablesOperationRequest;
+import com.instaclustr.icarus.rest.auth.ApiTokenClientFilter;
 import com.instaclustr.icarus.service.CassandraService.CassandraSchemaVersion;
 import com.instaclustr.icarus.service.CassandraStatusService.Status;
 import com.instaclustr.esop.topology.CassandraClusterTopology.ClusterTopology;
@@ -106,6 +107,9 @@ public class IcarusClient implements Closeable {
         } else {
             this.client = client;
         }
+
+        // Before the WebTargets below are created: a target copies the client's configuration when it is made.
+        this.client.register(new ApiTokenClientFilter());
 
         rootUrl = format("http://%s:%s", builder.hostAddress, builder.port);
 
