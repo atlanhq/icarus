@@ -132,6 +132,20 @@ as well as being able to similarly submit and query any other operation.
 
 The default address and port for REST is `127.0.0.1:4567`
 
+NOTE: In practice Icarus binds all interfaces on port 4567 unless `--listen` says otherwise.
+
+=== REST API token (Atlan fork)
+
+Set `ICARUS_API_TOKEN_FILE` (or `-Dicarus.api.token.file`) to a file holding a token, and every REST request
+must then carry `Authorization: Bearer <token>`. Without the setting, Icarus behaves as before.
+
+* `GET /version` stays open, for kubelet probes. It returns only the Icarus version.
+* The file is read on every request, so a rotated Kubernetes Secret takes effect without a restart.
+* If the file is configured but missing, unreadable or empty, every other request is rejected.
+* A node forwarding a cluster-wide request (`globalRequest`) sends its own token, so all nodes must read the
+  same token.
+* Pair it with `--disable-cors`.
+
 === Backup Request Submission
 
 Let's say we have keyspaces `test1` and `test2` with tables `testtable1`,`testtable2`, and `testtable3` respectively
